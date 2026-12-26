@@ -52,7 +52,7 @@ Every finding you return is a candidate for `sy:gate`, which owns the verdict.
 
 Hand back exactly once, per `${CLAUDE_PLUGIN_ROOT}/skills/shared/references/agent-returns.md`.
 
-No preamble, narration, praise, repeated conclusions, pasted diffs, or tool recap. Group by severity, graded per `${CLAUDE_PLUGIN_ROOT}/agents/gate.md` § Severity and applying the `severity_overlay_path` the dispatch names, if any. In `rule:`, `<source>` is the resolved skill name and the label is verbatim: the per-finding label, never one on the class it cites, is what `${CLAUDE_PLUGIN_ROOT}/docs/severity-overlay.md` § Rules rule (f) uses.
+No preamble, narration, praise, repeated conclusions, pasted diffs, or tool recap. Group by severity, graded per `${CLAUDE_PLUGIN_ROOT}/agents/gate.md` § Severity and applying the `severity_overlay_path` the dispatch names, if any. In `rule:`, `<source>` is the resolved skill name and the label is verbatim: the per-finding label, never one on the class it cites, is what `${CLAUDE_PLUGIN_ROOT}/skills/shared/references/severity-overlay.md` § Rules rule (f) uses.
 
 ```text
 FINDINGS

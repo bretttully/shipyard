@@ -54,6 +54,22 @@ def test_a_file_naming_the_glossary_without_its_reference_is_warned_never_failed
     assert "glossary_citations()" in inspect.getsource(validate.main), "a check nothing calls protects nothing"
 
 
+def test_a_brief_reading_context_from_docs_is_warned_and_help_or_a_link_for_the_user_is_not(tmp_path, monkeypatch):
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "agents" / "root.md").write_text("Grade per `${CLAUDE_PLUGIN_ROOT}/docs/scale.md`.\n")
+    for skill, text in {
+        "relative": "Read `../../docs/vision.md`.\n",
+        "link": "Print a link to `docs/configuration.md`.\n",
+        "help": "Read `${CLAUDE_PLUGIN_ROOT}/docs/usage.md`.\n",
+    }.items():
+        (tmp_path / "skills" / skill).mkdir(parents=True)
+        (tmp_path / "skills" / skill / "SKILL.md").write_text(text)
+    monkeypatch.setattr(validate, "ROOT", tmp_path)
+    warnings = validate.docs_context_reads()
+    assert [w.split(":")[0] for w in warnings] == ["agents/root.md", "skills/relative/SKILL.md"], warnings
+    assert "docs_context_reads()" in inspect.getsource(validate.main), "a check nothing calls protects nothing"
+
+
 _EMBEDDED_RULE = (
     "---\n"
     "name: tighten\n"
