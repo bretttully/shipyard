@@ -36,7 +36,8 @@ def main() -> int:
     event = json.load(sys.stdin)
     if event.get("hook_event_name") == "PreToolUse":
         command = run_state.started_command(event) or ""
-        notice = check(command, Path(str(event.get("transcript_path") or "")))
+        transcript = Path(str(event.get("transcript_path") or ""))
+        notice = check(command, transcript) if command.startswith("/sy:") else None
         if notice:
             print(json.dumps({"systemMessage": notice}))
         return 0

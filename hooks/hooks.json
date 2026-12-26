@@ -43,10 +43,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}\" python -P -m sy_tools.ticket_session hook || exit 1"
-          },
-          {
-            "type": "command",
             "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}\" python -P -m sy_tools.run_state hook || exit 1"
           },
           {
@@ -118,6 +114,15 @@
       }
     ],
     "PostToolUse": [
+      {
+        "matcher": "^Skill$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}\" python -P -m sy_tools.ticket_session hook || exit 1"
+          }
+        ]
+      },
       {
         "hooks": [
           {

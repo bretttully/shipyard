@@ -11,7 +11,8 @@ Commands:
       unless the user gave the session a title of their own, and write the record. Any other prompt in a session
       with no title of the user's names the session after the run its transcript last wrote through a state tool,
       so a goal-first run is named once its ticket exists, but never takes a record another session holds.
-      PreToolUse on `Skill`: the same record for a workflow Claude starts itself. The title follows on a later prompt.
+      PostToolUse on `Skill`: the same record for a workflow Claude started itself, never for a refused start or a
+      launched worker's. The title follows on a later prompt.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from typing import Any
 
 from . import config, run_state
 from .atomic import atomic_write
+from .guards.actor import event_agent
 
 FILENAME = "session.json"
 PROMPT = re.compile(r"\s*/sy:([a-z][a-z-]*)\s+([A-Za-z][A-Za-z0-9_]*-\d+)(?:\s|$)")
@@ -43,8 +45,10 @@ def record(event: dict[str, Any]) -> tuple[dict[str, Any], str | None] | None:
     The title is `None` when the session already carries it, or carries a title the user chose: a title this
     hook did not write is never overwritten.
     """
-    started = event.get("hook_event_name") == "PreToolUse"
+    started = event.get("hook_event_name") == "PostToolUse"
     if started:
+        if event_agent(event):
+            return None
         event = {**event, "session_title": _own_title(event)}
     match = PROMPT.match(run_state.started_command(event) or "")
     if match:
@@ -95,7 +99,7 @@ def main() -> int:
         if found is None:
             return 0
         entry, title = found
-        if event.get("hook_event_name") == "PreToolUse":
+        if event.get("hook_event_name") == "PostToolUse":
             title = None  # only a prompt event may set a title
         write(entry)
     except (OSError, ValueError, config.ConfigError) as exc:
@@ -128,8 +132,16 @@ def _own_title(event: dict[str, Any]) -> str | None:
     """The session's custom title from its transcript, since only prompt and start events carry `session_title`."""
     path = Path(str(event.get("transcript_path") or ""))
     rows = path.read_bytes().splitlines() if path.is_file() else []
-    newest = next((row for row in reversed(rows) if b'"type":"custom-title"' in row), None)
-    return json.loads(newest).get("customTitle") if newest else None
+    for row in reversed(rows):
+        if b'"type":"custom-title"' not in row:
+            continue
+        try:
+            title = json.loads(row).get("customTitle")
+        except ValueError:
+            continue  # a line still being written
+        if isinstance(title, str):
+            return title
+    return None
 
 
 def _recorded(title: str, session_id: str) -> bool:

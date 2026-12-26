@@ -110,7 +110,7 @@ def test_a_skill_claude_starts_gets_the_binding_notice_and_records_nothing(
         "transcript_path": transcript,
     }
 
-    def said(**extra: str) -> str:
+    def said(**extra: object) -> str:
         monkeypatch.setattr(session_check.sys, "argv", ["session_check", "hook"])
         monkeypatch.setattr(session_check.sys, "stdin", io.StringIO(json.dumps({**event, **extra})))
         assert session_check.main() == 0
@@ -118,4 +118,9 @@ def test_a_skill_claude_starts_gets_the_binding_notice_and_records_nothing(
 
     assert "runs claude-sonnet-5-5 at low effort" in json.loads(said())["systemMessage"]
     assert said(agent_id="a1") == ""
+    assert said(tool_input={"skill": "other:spec"}) == "", "another plugin's skill of the same name"
+    own = tmp_path / ".claude" / "skills" / "spec" / "SKILL.md"
+    own.parent.mkdir(parents=True)
+    own.write_text("x")
+    assert said(tool_input={"skill": "spec"}, cwd=str(tmp_path)) == "", "the repository's own skill"
     assert session_versions.recorded("s-2")[0] == []

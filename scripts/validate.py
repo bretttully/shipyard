@@ -1388,7 +1388,7 @@ def check_hooks(errors: list[str]) -> None:
         ("sy_tools.context_watch", ("PostToolUse", "Stop")),
         ("sy_tools.update_notice", ("SessionStart",)),
         ("sy_tools.run_state", ("SessionStart", "UserPromptSubmit", "PreToolUse")),
-        ("sy_tools.ticket_session", ("UserPromptSubmit", "PreToolUse")),
+        ("sy_tools.ticket_session", ("UserPromptSubmit", "PostToolUse")),
         ("sy_tools.session_check", ("UserPromptSubmit", "PreToolUse")),
     ):
         for event in events:
