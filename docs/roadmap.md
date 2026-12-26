@@ -51,11 +51,11 @@ The vision is in [`docs/vision.md`](vision.md), and the goals (P1 to P6, T1 to T
 
 ## Handover formats
 
-Each step hands the next one a record. Records live in the record store (the tracker by default). Phase 6 makes each one a named format in core, with a shape each repo can set. Every path, Shipyard's or a person's own, should end in these formats. The table of formats is in [`skills/retro/references/paths.md`](../skills/retro/references/paths.md#handover-formats).
+Each step hands the next one a record. Records live in the record store (the tracker by default). Phase 6 makes each one a named format in core, with a shape each repo can set. The table of formats is in [`skills/retro/references/paths.md`](../skills/retro/references/paths.md#handover-formats).
 
 ## Planned paths
 
-The paths Shipyard is building toward are in [`skills/retro/references/paths.md`](../skills/retro/references/paths.md#planned-paths). Work that fits one of them is not a gap; it is a path not built yet.
+The paths Shipyard is building toward are in [`skills/retro/references/paths.md`](../skills/retro/references/paths.md#planned-paths).
 
 ## Phases
 
