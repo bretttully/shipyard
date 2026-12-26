@@ -3,9 +3,9 @@ name: spec
 description: >-
   Turn a fuzzy goal or existing Task into one self-contained, execution-ready
   Task plan. Scope the surface, resolve standards, research load-bearing behaviour,
-  remove ambiguity, and post the versioned execution plan whose highest version is the plan.
+  remove ambiguity, and post the versioned execution plan whose highest version is the plan. Use when
+  the user asks for a spec or an execution plan for one Task or PR-sized goal.
 argument-hint: "[a goal to scope, or an existing task key (<task>) to deepen]"
-disable-model-invocation: true
 effort: high
 ---
 
@@ -33,7 +33,7 @@ Ask through `AskUserQuestion` only when research cannot settle a decision that c
 ## 1. Surface scan and interview
 
 - Fetch and inspect the intended base.
-- Run the premise + prior-work check before deep archaeology: confirm the goal's premise still holds on the intended base, and search for existing, shipped, duplicate, or sibling work — tracker `find-issues` over summary/label plus a code/PR search. A premise already delivered, invalidated, or owned by an open sibling stops here with that evidence (correct or close the item via the `tracker` skill).
+- Run the premise + prior-work check before deep archaeology: confirm the goal's premise still holds on the intended base, and search for existing, shipped, duplicate, or sibling work — tracker `find-issues` over summary/label plus a code/PR search. A premise already delivered, invalidated, or owned by an open sibling stops here with that evidence, through §6's question.
 - Confirm the scope in one `AskUserQuestion` before any costing, research fan-out or drafting. Its options quote the ticket's text and add no item it does not name.
 - Map entry points directly or through `sy:sweep` according to size.
 - Establish definition of done, constraints, and priorities.
@@ -47,7 +47,7 @@ Draft Summary, Context/constraints, and Out of scope. Write the body as a few se
 
 ### Existing Task
 
-Read its body/comments directly and preserve settled decisions. Delegate only large parent-Epic or PR tails to `sy:sweep`. Edit the body only when research changes framing, and then as a deliberate full rewrite authored from scratch — never a merge around body content read back from the tracker, and it does not carry over rich text a description read cannot represent (see the selected adapter's `ADAPTER.md` on what that read does not guarantee). Ensure the parent Epic is `in-progress` when active work begins; set the Task `ready-to-spec` and `assign` it to yourself. It stays there until its plan is approved (then `ready`, per step 7).
+Read its body/comments directly and preserve settled decisions. Delegate only large parent-Epic or PR tails to `sy:sweep`. Edit the body only when research changes framing, and then as a deliberate full rewrite authored from scratch — never a merge around body content read back from the tracker, and it does not carry over rich text a description read cannot represent (see the selected adapter's `ADAPTER.md` on what that read does not guarantee). Its status and assignee change only after the sign-off (§7).
 
 When the Task carries a `# MVP reference` comment it was harvested from an `/sy:mvp` reference: set the plan's `reference` field (§7) to the comment's MVP branch and reference SHA. Each shortcut the comment says this Task owns becomes a verification obligation (lens: reference) or an out-of-scope entry with a reason, and the design invariants gain two: port by hand from the reference, never cherry-picking or checking out reference files; no MVP names (the ticket key, the MVP branch, `mvp`/`demo`/`spike`, demo prefixes) in shipped code.
 
@@ -162,7 +162,7 @@ Model tier is a quality floor, not a cost lever. Each phase's floor is declared 
 
 Present a short natural-prose summary: what you are going to do, why this way, the strongest alternative you rejected and why, the risks worth knowing, and what this deliberately excludes. A few paragraphs, read once and understood — no nested outline, no file inventory, no restatement of the `/sy:ship` section. When the ordered changes estimate over about 600 changed lines, the summary recommends a stack split, pieces in merge order and each under that cap; the person may keep one PR, recorded under risks. A split goes to §5 with those pieces as the seams. The `/sy:tighten` pass over the sign-off half completes before the summary is presented. Hand the pass the drafted `/sy:ship` half as its companion; without it the pass is barred from moving any anchor out of the sign-off half. Hold the pre-pass draft for the duration of this step.
 
-Put that summary to the user as `${CLAUDE_PLUGIN_ROOT}/skills/shared/references/user-interaction.md` § Question says, closing the turn with a single `AskUserQuestion` call: approve as-is / request changes / see the fuller version / other. Name the mutation the approval authorizes: on approval the run will post the full plan as one new comment at the next version and set the Task `ready` — it edits no comment already on the issue, and it does not touch the Task body. Under auto-mode this sign-off is the consent point for those writes, so it states them rather than implying them. This is the plan's sign-off gate: do not infer approval from a reply that doesn't answer it.
+Put that summary to the user as `${CLAUDE_PLUGIN_ROOT}/skills/shared/references/user-interaction.md` § Question says, closing the turn with a single `AskUserQuestion` call: approve as-is / request changes / see the fuller version / other. Name the mutation the approval authorizes: on approval the run will post the full plan as one new comment at the next version, set the Task `ready` and assigned to you, and set its parent Epic `in-progress` — it edits no comment already on the issue, and it does not touch the Task body. Under auto-mode this sign-off is the consent point for those writes, so it states them rather than implying them. This is the plan's sign-off gate: do not infer approval from a reply that doesn't answer it.
 
 A `request changes` answer revises the draft and returns to this step, rewriting `plan-draft.md` when that file exists after any `sy:spec-gate` re-run below; re-run `sy:spec-gate` only when that revision is material, per the re-dispatch rule in its reference. One option sends the pre-pass sign-off half in full and returns to this step. It is not a re-run, and it does not count against `spec.max_spec_gate_rounds`. What it expands is that pre-pass draft — never the `/sy:ship` half, which stays a Step 2 reveal.
 
@@ -183,7 +183,7 @@ Approach: spec       # mvp when the Task carries a `# MVP reference` comment
 ```
 
 3. verify by rereading that this is the highest plan version on the issue and that no other comment claims it.
-4. set the Task to `ready` via the `tracker` skill — the plan is approved and it is now shippable.
+4. through the `tracker` skill, set the Task `ready`, `assign` it to yourself and set its parent Epic `in-progress`.
 
 The bar: a fresh session reading the Task and its highest plan version can implement and open the PR without missing design decisions.
 

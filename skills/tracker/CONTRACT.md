@@ -25,7 +25,7 @@ Shipyard is opinionated about the **six** lifecycle columns and their workflow m
 | Canonical | Column config key | Set when | Meaning |
 |---|---|---|---|
 | `backlog` | `columns.backlog` | `/sy:plan` or a harvest creates a blocked item | queued, not yet specced |
-| `ready-to-spec` | `columns.ready_to_spec` (optional) | `/sy:plan` or a harvest creates an unblocked item; `/sy:spec` or `/sy:doit` starts one | next up, or in spec |
+| `ready-to-spec` | `columns.ready_to_spec` (optional) | `/sy:plan`, `/sy:spec` or a harvest creates an unblocked item | next up, or in spec |
 | `ready` | `columns.ready` | `/sy:spec` plan approved | specced, ready to build |
 | `in-progress` | `columns.in_progress` | a build or analysis starts | active work |
 | `in-review` | `columns.in_review` | gate on a reviewable PR, or a report released for sign-off | awaiting review |

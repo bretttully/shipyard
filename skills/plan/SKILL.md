@@ -3,9 +3,8 @@ name: plan
 description: >-
   Turn a large objective or existing Epic into a living roadmap with a configured cap
   (plan.max_active_tasks) of active Tasks, real seams, dependency order, and flat
-  tracker execution.
+  tracker execution. Use when the user asks to plan or re-plan work that takes several PRs.
 argument-hint: "[large objective or existing epic key (<epic>)]"
-disable-model-invocation: true
 effort: high
 ---
 

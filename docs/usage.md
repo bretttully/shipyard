@@ -1,6 +1,6 @@
 # Using Shipyard
 
-Once the plugin is [loaded](installation.md) and the repo is [configured](configuration.md) — or run `/sy:init-repo` below to do that interactively — day-to-day work is a short loop: plan a roadmap once (and revisit it when reality shifts), then per task, spec it, ship it, and merge it. Each command runs a long, mostly autonomous session, so the two habits that pay off most are **naming your sessions** and **letting each phase own its own session**.
+Once the plugin is [loaded](installation.md) and the repo is [configured](configuration.md) — or run `/sy:init-repo` below — day-to-day work is a short loop: plan a roadmap once, then per task, spec it, ship it, and merge it. [Asking in your own words](hands-off.md) starts most of these too. Each command runs a long, mostly autonomous session, so the two habits that pay off most are **naming your sessions** and **letting each phase own its own session**.
 
 ## Name your sessions
 

@@ -83,6 +83,7 @@ Status: mostly shipped. Refusing illegal transitions and moving run state to an 
 - Replace the generic state update with event verbs (for example `phase_dispatched`, `gate_round_recorded`, `bail_recorded`). They log illegal transitions now and refuse them only once the observer data supports it. The generic update may not write the fields the verbs own. Delete the prose each verb replaces.
 - Keep a change to the gate's stopping rule out of the observer change. Compare old and new decisions on the same runs first.
 - Move run state to a tool-written event log when the observer data supports it.
+- Log each turn that ends partway through a workflow with nothing running and no question open, from the Stop hook that already runs `advisories.note_stop`. Only log at first. When the data shows early stops are common, let a Stop hook that reads the run state send Claude back to work. That is why no skill sets a `/goal`: a goal is judged from the conversation, not the run state, and a loose one pushed past an approval in trials ([recipe](hands-off.md#keep-a-run-going-with-goal)).
 - Give each invariant a stable rule ID that agents cite.
 - Lower word budgets as prose goes. Per-agent deny-lists are replaced by one guard hook that fails closed, derives its write set from the tools' own read/write tags, and is tested against the old grants. The guard also enforces each dispatch's model and effort, so the prose describing it goes.
 - `/sy:afk` makes a session safe to clear before an idle gap, so the first turn back does not rewrite the whole cache.
