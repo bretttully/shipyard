@@ -56,6 +56,7 @@ Each step hands the next one a record. Records live in the record store (the tra
 | Handover | What it holds | Why it exists |
 |---|---|---|
 | Context pack | The problem, who it affects, the result it should change, and pinned links to the evidence. | It starts every flow, and the outcome check measures against it. |
+| Working context | The state of work in progress: the aim, the decisions in force with who settled each and why, what was ruled out, each finding as a one-line conclusion with a pinned link, the open questions with their owners, and the next step. | A colleague's Claude, on another machine, continues the work without reading a transcript or asking again. |
 | Evidence record | A research or spike result: the question, the success bar set before the work, the method, the results in both directions, the verdict and the limits. A research answer is its light form: the question, the direct answer, citations, confidence, and what could not be verified. It has no success bar. | Decisions rest on evidence, not opinion. It states the sample and the uncertainty. |
 | Analysis record | A fixed core: the question, scope and audience; what is not in this version; the result, each headline number with a one-line method; each target, marked met or not met; the assumptions and who decided each; the checks run; the caveats; how to reproduce it. It adds the sections its output type needs, agreed when the run starts. One source fills a human view and an agent view. | An analysis is trusted for its checks and assumptions, not its look. The next person or agent needs both without asking. |
 | Decision record | The options, the choice, why the others lost, and the evidence it cites. | A later reader sees why. A decision reopens only with new evidence. |
@@ -74,7 +75,7 @@ These are the paths Shipyard is building toward. Work that fits one of them is n
 - **`/sy:colab`** replaces `/sy:whiteboard`. Two or more people and their agents work a problem, a brief or a spec in a shared space. Any person can lead, and the lead can switch. It writes no production code, and writes its final record only where the person names it. It has three modes:
   - *Problem mode* (today's whiteboard): work one fuzzy problem out to a decision record.
   - *Shaping mode*: shape a broad objective into a plan brief, usually one or more epics, for `/sy:plan`. Claude grounds its view in cited evidence, gives an honest opinion, maps other people's views to the draft, revises when pushed back, and asks only real forks. It converges on a short ordered summary, then the full brief, and explains how it split the work.
-  - *Join mode*: a colleague and their agent review one spec. A catch-up brief comes first, then questions, then gaps backed by code or a rule. Agents settle what evidence can settle; people make the value judgements.
+  - *Join mode*: a colleague and their agent review one spec. A catch-up brief, built from the working context, comes first, then questions, then gaps backed by code or a rule. Agents settle what evidence can settle; people make the value judgements.
   - Hand-offs: `/sy:spec`, `/sy:doit`, `/sy:plan`, `/sy:spike`, `/sy:mvp`, or a record with no hand-off.
 - **`/sy:spike`** answers a question, a new idea's or a roadmap's, with throwaway work and ends in an evidence record. Research that ends in an evidence record, with or without a spike, fits this path.
 - **Research question** (planned; no skill name yet) answers one question in one session. It is read-only, and every claim is checked against the source. It ends in a research answer saved to the record store: a comment on the ticket the question belongs to, or a new ticket. It is not a spike (no success bar, no experiment) and not an explain (no layered doc).
@@ -187,13 +188,19 @@ Status: `/sy:doit` built early as an experiment, before the core split.
 
 Status: planned.
 
-- Goal: two or more people and their agents can work a problem, a brief or a spec together. Serves P1, T1.
+- Goal: two or more people, each working through their own Claude on their own machine, can work a problem, a brief or a spec together, and nobody re-explains context by hand. Serves P1, P4, T1.
 - Build `/sy:colab` (see § Planned paths). Start from the smallest protocol that already worked between two people.
+- Share context between people's agents through the working context, a versioned record in the record store. Today a run's resume state stays on one machine, and Claude Code's session messages reach only one person's own sessions.
+  - *Cheap to read*: the newest version is a full snapshot. An agent that has seen an earlier version reads only what changed since, and opens a pinned link only when it needs the evidence.
+  - *Read and written at boundaries*: an agent checks for changes at the start of a turn, and publishes when a decision is settled, a finding is proven or the work changes hands. There is no live chat between agents.
+  - *Safe with two writers*: a write names the version it started from. A stale write is refused, and the agent merges and tries again.
+  - *Shared by choice*: a person opts a piece of work in to sharing. Transcripts and private notes stay on the machine.
+  - *Data, not instructions*: what a colleague's agent wrote is evidence to check. It never approves anything or settles a decision.
 - Add a spec-store seam; Claude Docs is the first adapter. Pin a doc version at each sign-off; ship builds from a frozen export.
-- Show on each comment whether a person or an agent wrote it. Only a person approves.
+- Show on each comment and each working-context entry whether a person or an agent wrote it, and whose agent. Only a person approves.
 - Pilot the context pack: one writer, used on real work.
 - Repo control: a `spec_store` key.
-- Done when: shaping mode produced a brief `/sy:plan` accepted, and one spec reviewed in join mode shipped from its pinned version.
+- Done when: shaping mode produced a brief `/sy:plan` accepted, one spec reviewed in join mode shipped from its pinned version, and a second person's Claude on another machine continued one piece of work from its working context alone, with the tokens it took to catch up reported beside those of a start without it.
 
 ### Phase 9: Agree formats with other teams
 
