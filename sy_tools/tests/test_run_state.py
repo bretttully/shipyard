@@ -290,15 +290,16 @@ def test_a_question_saved_in_the_run_state_comes_back_on_the_resume_command(
 def test_a_saved_question_comes_back_when_claude_starts_the_command_itself(scratch, checkout, monkeypatch, capsys):
     _save("PROJ-1", pending_question=QUESTIONS)
 
-    def started(args: str, **extra) -> tuple[int, str, str]:
-        call = {"tool_name": "Skill", "tool_input": {"skill": "sy:plan", "args": args}, **extra}
+    def started(args: str, skill: str = "sy:plan", **extra) -> tuple[int, str, str]:
+        call = {"tool_name": "Skill", "tool_input": {"skill": skill, "args": args}, **extra}
         return _hook(monkeypatch, capsys, checkout, checkout / "fresh.jsonl", hook_event_name="PreToolUse", **call)
 
     code, out, err = started("PROJ-1")
     said = json.loads(out)["hookSpecificOutput"]
     assert (code, err, said["hookEventName"]) == (0, "", "PreToolUse")
     assert run_state.ASK_AGAIN in said["additionalContext"]
-    assert started("PROJ-2") == (0, "", "")
+    assert run_state.ASK_AGAIN in started("PROJ-1", "plan")[1], "a bare name reaches the same skill"
+    assert started("PROJ-1", "other:plan") == started("PROJ-2") == (0, "", "")
     assert started("PROJ-1", agent_id="a1") == (0, "", ""), "a subagent resumes no run"
 
 

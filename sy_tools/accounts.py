@@ -335,7 +335,7 @@ def result(run_id: str, wait_seconds: int = 0) -> dict[str, Any]:
     ended is recorded once, in its `worker_runs` entry, and never while its worker process lives.
 
     `earlier_results`, present only when background work started another turn after the worker answered, holds the
-    answers before `result`, oldest first: the worker's report is often there.
+    answers before the last one, oldest first: the worker's report is often there, on a `limited` run too.
     """
     run = _run_dir(run_id)
     deadline = time.monotonic() + max(0, wait_seconds)
@@ -361,6 +361,8 @@ def result(run_id: str, wait_seconds: int = 0) -> dict[str, Any]:
             return {"status": "lost", **base, "note": note}
         finished = _finish(run, meta, attempt, out)
         ended = {"session_id": finished["session_id"], "transcript": finished["transcript"]}
+        if out.get("earlier_results"):
+            ended["earlier_results"] = out["earlier_results"]
         if finished.get("limited"):
             return {"status": "limited", **base, **ended}
         stderr_file = run / f"stderr.{n}.log"
@@ -370,7 +372,6 @@ def result(run_id: str, wait_seconds: int = 0) -> dict[str, Any]:
             "status": "done",
             **base,
             "result": out.get("result", ""),
-            **({"earlier_results": earlier} if (earlier := out.get("earlier_results")) else {}),
             "is_error": bool(out.get("is_error", True)),
             "exit_code": int(exit_text) if exit_text.lstrip("-").isdigit() else -1,
             **ended,

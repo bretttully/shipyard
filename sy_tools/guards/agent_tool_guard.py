@@ -31,7 +31,7 @@ import re
 import sys
 
 from sy_tools import config
-from sy_tools.guards.actor import event_agent, shipyard_agent
+from sy_tools.guards.actor import event_agent, shipyard_agent, shipyard_skill
 
 PARENT_ADDRESS = "SHIPYARD_PARENT_MESSAGE_ADDRESS"
 """The worker env name carrying its launching session's `uds:` address, the one recipient the worker may message."""
@@ -115,20 +115,11 @@ def decision(event: dict) -> str | None:
 
 
 def _skill_reason(event: dict) -> str | None:
-    name = str((event.get("tool_input") or {}).get("skill") or "").removeprefix("/")
-    bare = name.removeprefix("sy:")
-    if bare not in MAIN_SESSION_SKILLS or not (event.get("agent_id") or event_agent(event)):
+    raw = (event.get("tool_input") or {}).get("skill")
+    name = shipyard_skill(raw, Path(str(event.get("cwd") or ".")))
+    if name not in MAIN_SESSION_SKILLS or not (event.get("agent_id") or event_agent(event)):
         return None
-    if name == bare and _own_skill(bare, Path(str(event.get("cwd") or "."))):
-        return None
-    return f"agent_tool_guard: a subagent may not start `{name}`: it asks the user, so only the main session runs it."
-
-
-def _own_skill(name: str, cwd: Path) -> bool:
-    """Whether the repository or the user has a skill or command of its own called `name`, which a bare name means."""
-    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-    roots = [home, *(folder / ".claude" for folder in (cwd, *cwd.parents))]
-    return any((r / "skills" / name / "SKILL.md").is_file() or (r / "commands" / f"{name}.md").is_file() for r in roots)
+    return f"agent_tool_guard: a subagent may not start `{raw}`: it asks the user, so only the main session runs it."
 
 
 def _replies_to_parent(agent: str, tool: str, event: dict) -> bool:

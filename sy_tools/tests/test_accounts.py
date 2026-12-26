@@ -391,6 +391,15 @@ def test_a_report_that_background_work_talked_over_comes_back_in_earlier_results
     assert (done["status"], done["result"], done["earlier_results"]) == ("done", "noted", ["STATUS: done"])
 
 
+def test_a_report_survives_a_usage_limit_that_hits_a_later_turn(seats):
+    root, configured = seats
+    configured.append(_seat(root, "w", "b@x", {**LIMITED_OUT, "earlier_results": ["STATUS: done"]}))
+    _transcript(configured[0], "s-limited", LIMIT_RECORD)
+    started = accounts.launch("sy:ship-gate", "brief", str(root))
+    read = accounts.result(started["run_id"], wait_seconds=20)
+    assert (read["status"], read["earlier_results"]) == ("limited", ["STATUS: done"])
+
+
 def test_launch_starts_the_worker_in_a_stripped_environment_on_the_parent_config_root(seats):
     root, configured = seats
     configured.append(_seat(root, "w", "b@x", {"is_error": False, "result": "no status block", "session_id": "s1"}))

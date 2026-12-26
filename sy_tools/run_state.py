@@ -25,7 +25,7 @@ from typing import Any
 
 from . import config
 from .atomic import atomic_write
-from .guards.actor import event_agent
+from .guards.actor import event_agent, shipyard_skill
 
 FILENAME = "run-state.json"
 SHIP_FILENAME = "ship-state.yaml"
@@ -233,7 +233,8 @@ def started_command(event: dict[str, Any]) -> str | None:
     if event.get("tool_name") != "Skill" or event.get("agent_id"):
         return None
     call = event.get("tool_input") or {}
-    return f"/{str(call.get('skill') or '').removeprefix('/')} {call.get('args') or ''}".rstrip()
+    ours = shipyard_skill(call.get("skill"), Path(str(event.get("cwd") or ".")))
+    return f"/{f'sy:{ours}' if ours else call.get('skill')} {call.get('args') or ''}".rstrip()
 
 
 def session_run(transcript: Path) -> Path | None:

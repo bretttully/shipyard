@@ -59,7 +59,7 @@ Request changes revises the draft and returns to this step, re-running `sy:spec-
 1. When the goal is new, create the Task under its Epic and read it back.
 2. Post the plan, verify that it is the highest version, and set the Task `ready`, as `/sy:spec` §7 Step 2 items 2-4 do. The heading block gets one more line, `Approach: doit`, after `Supersedes:` when that line is present.
 3. Only once the `sy: main-thread context is about <N>k tokens` line has appeared, ask through `AskUserQuestion`, stating that size: run `/compact`, then reply to carry on with `/sy:ship <task>` here (Recommended) / ship now without compacting / stop, and run `/sy:ship <task>` in a fresh session, where the posted plan is the handover. On compact or stop, end the turn.
-4. Start `/sy:ship <task>` through `Skill`, or when that is refused read `${CLAUDE_PLUGIN_ROOT}/skills/ship/SKILL.md`, and follow it in full.
+4. Start `/sy:ship <task>` (`${CLAUDE_PLUGIN_ROOT}/skills/ship/SKILL.md`) through `Skill` and follow it in full. When that is refused, stop with that command.
 
 ## Recycle
 

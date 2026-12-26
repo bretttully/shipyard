@@ -2140,9 +2140,9 @@ async def worker_result(
     `running` carries a fresh `wait_command` and the worker's `message_address` for `SendMessage` ("" until its
     session registers). `done` carries the worker's final `result`, `is_error`, `exit_code`, `session_id`, `account`
     and `transcript`; an exit code of 0 is not a return, so read `result` for one. When background work woke the
-    worker after it answered, `earlier_results` lists those answers, oldest first. `limited`: the worker stopped on a
-    confirmed usage limit. `lost`: the launcher is gone and the worker left no complete result; `note` names a worker
-    process that still runs, so read again once it is gone.
+    worker after it answered, `earlier_results` lists those answers, oldest first, on `done` and `limited`. `limited`:
+    the worker stopped on a confirmed usage limit. `lost`: the launcher is gone and the worker left no complete result;
+    `note` names a worker process that still runs, so read again once it is gone.
     """
     try:
         return await to_thread.run_sync(lambda: accounts.result(run_id.strip(), wait_seconds))

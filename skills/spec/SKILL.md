@@ -47,7 +47,7 @@ Draft Summary, Context/constraints, and Out of scope. Write the body as a few se
 
 ### Existing Task
 
-Read its body/comments directly and preserve settled decisions. Delegate only large parent-Epic or PR tails to `sy:sweep`. Edit the body only when research changes framing, and then as a deliberate full rewrite authored from scratch — never a merge around body content read back from the tracker, and it does not carry over rich text a description read cannot represent (see the selected adapter's `ADAPTER.md` on what that read does not guarantee). Its status and assignee change only after the sign-off (§7).
+Read its body/comments directly and preserve settled decisions. Delegate only large parent-Epic or PR tails to `sy:sweep`. Edit the body only when research changes framing, and then as a full rewrite the user approves first, authored from scratch — never a merge around body content read back from the tracker, and it does not carry over rich text a description read cannot represent (see the selected adapter's `ADAPTER.md` on what that read does not guarantee). Its status and assignee change only after the sign-off (§7).
 
 When the Task carries a `# MVP reference` comment it was harvested from an `/sy:mvp` reference: set the plan's `reference` field (§7) to the comment's MVP branch and reference SHA. Each shortcut the comment says this Task owns becomes a verification obligation (lens: reference) or an out-of-scope entry with a reason, and the design invariants gain two: port by hand from the reference, never cherry-picking or checking out reference files; no MVP names (the ticket key, the MVP branch, `mvp`/`demo`/`spike`, demo prefixes) in shipped code.
 
@@ -105,7 +105,7 @@ When research reaches a real owner decision that changes the plan, draft on the 
 
 Do not split an oversized Task ad hoc.
 
-For an existing `/sy:plan` leaf, post a `# SEAMS` comment — `human` is why this has to be cut and along what line, `agent_detail` is the pieces, interfaces, and dependencies — then stop with `/sy:plan <epic>`. `/sy:plan` performs the tracker's canonical decomposition (see the `tracker` skill).
+For an existing `/sy:plan` leaf, confirm via `AskUserQuestion`, then post a `# SEAMS` comment — `human` is why this has to be cut and along what line, `agent_detail` is the pieces, interfaces, and dependencies — then stop with `/sy:plan <epic>`. `/sy:plan` performs the tracker's canonical decomposition (see the `tracker` skill).
 
 For a standalone objective, confirm via `AskUserQuestion` before promoting it to an Epic, then post the seams report and stop with `/sy:plan <epic>`.
 
@@ -168,7 +168,7 @@ A `request changes` answer revises the draft and returns to this step, rewriting
 
 ### Step 2 — after approval, post the full plan
 
-Both labeled parts are revealed here, in full, rather than at Step 1. This step never writes the Task body — not for a pre-existing Task, and not even for one this run just created. (A body edit during research, §2, is governed separately by that section, not by this rule.) It edits no comment already on the issue either: an earlier plan version stays posted exactly as it was, and the new version corrects it by naming what it supersedes. That additive form is what the retroactive-honesty invariant in `${CLAUDE_PLUGIN_ROOT}/skills/shared/references/write-integrity.md` takes here — an overruled record is corrected on the record that overrules it, never emptied out.
+Both labeled parts are revealed here, in full, rather than at Step 1. This step never writes the Task body — not for a pre-existing Task, and not even for one this run just created. (§2 governs a body edit during research.) It edits no comment already on the issue either: an earlier plan version stays posted exactly as it was, and the new version corrects it by naming what it supersedes. That additive form is what the retroactive-honesty invariant in `${CLAUDE_PLUGIN_ROOT}/skills/shared/references/write-integrity.md` takes here — an overruled record is corrected on the record that overrules it, never emptied out.
 
 1. run `/sy:tighten` over the `/sy:ship` half alone; the sign-off half had its own pass at Step 1, before it was presented. The `/sy:tighten` pass over the `/sy:ship` half completes before any tracker mutation.
 

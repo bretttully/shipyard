@@ -177,3 +177,30 @@ def test_a_run_whose_state_file_is_gone_names_nothing_and_does_not_fail(tmp_path
     (scratch / "AM-12" / run_state.FILENAME).unlink()
     for title in (None, "AM-12 sy:doit"):
         assert _prompt(monkeypatch, capsys, transcript, title=title) == (0, "")
+
+
+def _started(monkeypatch, capsys, transcript: Path, **event) -> tuple[int, str]:
+    call = {"tool_name": "Skill", "tool_input": {"skill": "sy:ship", "args": "AM-12"}, "session_id": "session-b"}
+    base = {"hook_event_name": "PreToolUse", "cwd": "/repo", "transcript_path": str(transcript)}
+    monkeypatch.setattr(sys, "argv", ["ticket_session", "hook"])
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({**base, **call, **event})))
+    return ticket_session.main(), capsys.readouterr().out
+
+
+def test_a_workflow_claude_starts_takes_over_the_ticket_s_record(scratch, tmp_path, monkeypatch, capsys):
+    _hook(monkeypatch, capsys, "/sy:spec AM-12")
+    transcript = tmp_path / "b.jsonl"
+    for ignored in ({"agent_id": "a1"}, {"tool_input": {"skill": "sy:tighten", "args": "AM-12"}}, {"tool_input": {}}):
+        assert _started(monkeypatch, capsys, transcript, **ignored) == (0, "")
+        assert server.ticket_session(ticket="AM-12")["session"]["session_id"] == SESSION
+    assert _started(monkeypatch, capsys, transcript) == (0, ""), "only a prompt event may set a title"
+    found = server.ticket_session(ticket="AM-12")["session"]
+    assert (found["session_id"], found["workflow"], found["name"]) == ("session-b", "ship", "AM-12 sy:ship")
+
+
+def test_a_workflow_claude_starts_keeps_the_title_the_user_chose(scratch, tmp_path, monkeypatch, capsys):
+    transcript = tmp_path / "b.jsonl"
+    rows = [{"type": "custom-title", "customTitle": title} for title in ("old name", "my glossary work")]
+    transcript.write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows))
+    _started(monkeypatch, capsys, transcript)
+    assert server.ticket_session(ticket="AM-12")["session"]["name"] == "my glossary work"

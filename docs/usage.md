@@ -10,7 +10,7 @@ Every Shipyard command kicks off a substantial session you may want to find agai
 claude -n "spec PROJ-123 add billing" "/sy:spec PROJ-123"
 ```
 
-The trailing argument is the first prompt, so the session opens straight into the command. A named session is easy to locate later with `claude --resume`. A command that plans, specs, builds or analyses one ticket, given a `PROJ-123`-shaped key, names the session `<ticket> sy:<command> <summary>`, where the summary is up to two words from the ticket branch's slug, unless you already gave it a name of your own, so other sessions can find it by ticket and message it. A goal-first run is named once its ticket exists, on your next prompt.
+The trailing argument is the first prompt, so the session opens straight into the command. A named session is easy to locate later with `claude --resume`. A command that plans, specs, builds or analyses one ticket, given a `PROJ-123`-shaped key, names the session `<ticket> sy:<command> <summary>`, where the summary is up to two words from the ticket branch's slug, unless you already gave it a name of your own, so other sessions can find it by ticket and message it. One started from a goal, or by Claude, is named on a later prompt.
 
 ## 0. First time in this repo?
 
