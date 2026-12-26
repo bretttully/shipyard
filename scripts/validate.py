@@ -1324,15 +1324,14 @@ def glossary_citations() -> list[str]:
     ]
 
 
-def docs_context_reads() -> list[str]:
-    """Each path into the plugin's `docs/` a skill or agent reads, as warnings (SY-014); `/sy:help` is exempt."""
-    files = sorted([*(ROOT / "skills").rglob("*.md"), *(ROOT / "agents").glob("*.md")])
-    return [
-        f"{rel}: reads {hit}; what an agent acts on lives under skills/ or agents/ (SY-014)"
-        for p in files
-        if not (rel := p.relative_to(ROOT).as_posix()).startswith("skills/help/")
-        for hit in DOCS_READ.findall(p.read_text(encoding="utf-8"))
-    ]
+def check_docs_context_reads(errors: list[str]) -> None:
+    """No skill or agent reads a path into the plugin's `docs/` (SY-014); `/sy:help` is exempt."""
+    for p in sorted([*(ROOT / "skills").rglob("*.md"), *(ROOT / "agents").glob("*.md")]):
+        rel = p.relative_to(ROOT).as_posix()
+        if rel.startswith("skills/help/"):
+            continue
+        for hit in DOCS_READ.findall(p.read_text(encoding="utf-8")):
+            fail(f"{rel}: reads {hit}; what an agent acts on lives under skills/ or agents/ (SY-014)", errors)
 
 
 def check_contract_completeness(errors: list[str]) -> None:
@@ -2572,6 +2571,7 @@ def main() -> int:
     check_agent_floors(errors)
     check_agent_frontmatter_tiers(errors)
     check_docs_mcp_citations(errors)
+    check_docs_context_reads(errors)
     check_contract_completeness(errors)
     check_hooks(errors)
     check_invariants(errors)
@@ -2593,7 +2593,6 @@ def main() -> int:
     warnings = (
         shared_reference_citations(ROOT)
         + glossary_citations()
-        + docs_context_reads()
         + agent_model_drift()
         + skill_effort_drift()
         + model_names_outside_tiers()

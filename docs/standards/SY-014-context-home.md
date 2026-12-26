@@ -10,4 +10,4 @@ Allowed: `/sy:help`, whose subject is the user docs; a doc named as a link to sh
 
 A finding names the added line that sends a shipped skill or agent to a file under `docs/` for something it acts on.
 
-Enforced by: `scripts/validate.py` (`docs_context_reads`), which warns on a plugin-root or relative path into `docs/`; `shipyard-standards` review mode for a read worded any other way.
+Enforced by: `scripts/validate.py` (`check_docs_context_reads`), which fails on a plugin-root or relative path into `docs/`; `shipyard-standards` review mode for a read worded any other way.
